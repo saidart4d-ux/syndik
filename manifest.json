@@ -1,0 +1,16 @@
+{
+    "name": "مدير العمارة - Syndic Manager",
+    "short_name": "مدير العمارة",
+    "description": "تطبيق إدارة العمارات المتكامل للسنديك - يعمل بدون إنترنت",
+    "start_url": "index.html",
+    "display": "standalone",
+    "orientation": "portrait",
+    "background_color": "#2563eb",
+    "theme_color": "#2563eb",
+    "lang": "ar",
+    "dir": "rtl",
+    "categories": ["business", "finance", "productivity"],
+    "icons": [
+        { "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='100' fill='%232563eb'/><text x='256' y='320' font-size='280' text-anchor='middle' fill='white'>🏢</text></svg>", "sizes": "512x512", "type": "image/svg+xml" }
+    ]
+}

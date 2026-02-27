@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#2563eb">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="مدير العمارة">
+    <meta name="description" content="تطبيق إدارة العمارات المتكامل للسنديك - يعمل بدون إنترنت">
+    <title>مدير العمارة - Syndic Manager</title>
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/png" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='100' fill='%232563eb'/><text x='256' y='320' font-size='280' text-anchor='middle' fill='white'>🏢</text></svg>">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div id="loadingScreen" class="loading-screen">
+        <div class="loading-content">
+            <div class="loading-logo">
+                <i class="fas fa-building"></i>
+            </div>
+            <h1>مدير العمارة</h1>
+            <p>جاري تحميل التطبيق...</p>
+            <div class="loading-bar">
+                <div class="loading-progress"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Login Page -->
+    <div id="loginPage" class="login-page hidden">
+        <div class="login-container">
+            <div class="login-logo"><i class="fas fa-building"></i></div>
+            <h1>مدير العمارة</h1>
+            <p>نظام إدارة العمارات المتكامل</p>
+            
+            <form id="loginForm" class="login-form">
+                <div class="form-group">
+                    <label><i class="fas fa-envelope"></i> البريد الإلكتروني</label>
+                    <input type="email" id="loginEmail" placeholder="admin@syndic.com" required>
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-lock"></i> كلمة المرور</label>
+                    <div class="password-input">
+                        <input type="password" id="loginPassword" placeholder="••••••••" required>
+                        <button type="button" class="toggle-password" onclick="togglePassword()">
+                            <i class="fas fa-eye" id="eyeIcon"></i>
+                        </button>
+                    </div>
+                </div>
+                <button type="submit" class="login-btn">
+                    <span>تسجيل الدخول</span>
+                    <i class="fas fa-sign-in-alt"></i>
+                </button>
+            </form>
+            
+            <div class="demo-info">
+                <i class="fas fa-info-circle"></i>
+                <div>
+                    <strong>بيانات الدخول الافتراضية:</strong><br>
+                    البريد: <code>admin@syndic.com</code><br>
+                    كلمة المرور: <code>admin123</code>
+                </div>
+            </div>
+            
+            <div class="setup-link">
+                <button type="button" onclick="showSetupModal()" class="link-btn">
+                    <i class="fas fa-cog"></i> إعداد قاعدة البيانات
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main App -->
+    <div id="mainApp" class="main-app hidden">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-content">
+                <div>
+                    <h1 id="pageTitle">لوحة التحكم</h1>
+                    <p id="pageSubtitle">مرحباً، مدير النظام</p>
+                </div>
+                <div class="header-actions">
+                    <button class="icon-btn notification-btn" onclick="showNotifications()">
+                        <i class="fas fa-bell"></i>
+                        <span class="notification-badge" id="notifBadge">0</span>
+                    </button>
+                    <div class="user-menu">
+                        <button class="user-btn" onclick="toggleUserMenu()">
+                            <div class="user-avatar" id="userAvatar">م</div>
+                        </button>
+                        <div id="userDropdown" class="user-dropdown hidden">
+                            <div class="user-info">
+                                <p class="user-name" id="userName">مدير النظام</p>
+                                <p class="user-email" id="userEmail">admin@syndic.com</p>
+                            </div>
+                            <button onclick="showChangePassword()" class="menu-item">
+                                <i class="fas fa-key"></i> تغيير كلمة المرور
+                            </button>
+                            <button onclick="logout()" class="logout-btn">
+                                <i class="fas fa-sign-out-alt"></i>
+                                تسجيل الخروج
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="app-content">
+            <!-- Dashboard View -->
+            <div id="dashboardView" class="view active">
+                <div class="stats-grid">
+                    <div class="stat-card blue" onclick="switchView('residents')">
+                        <div class="stat-content">
+                            <div>
+                                <p class="stat-label">السكان</p>
+                                <p class="stat-value" id="totalResidents">0</p>
+                            </div>
+                            <i class="fas fa-users stat-icon"></i>
+                        </div>
+                    </div>
+                    <div class="stat-card green">
+                        <div class="stat-content">
+                            <div>
+                                <p class="stat-label">المداخيل</p>
+                                <p class="stat-value" id="totalIncome">0</p>
+                                <p class="stat-unit">درهم</p>
+                            </div>
+                            <i class="fas fa-chart-line stat-icon"></i>
+                        </div>
+                    </div>
+                    <div class="stat-card orange">
+                        <div class="stat-content">
+                            <div>
+                                <p class="stat-label">مستحقات معلقة</p>
+                                <p class="stat-value" id="pendingPayments">0</p>
+                            </div>
+                            <i class="fas fa-credit-card stat-icon"></i>
+                        </div>
+                    </div>
+                    <div class="stat-card red">
+                        <div class="stat-content">
+                            <div>
+                                <p class="stat-label">طلبات الصيانة</p>
+                                <p class="stat-value" id="pendingMaintenance">0</p>
+                            </div>
+                            <i class="fas fa-tools stat-icon"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dashboard-grid">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-chart-bar"></i> الملخص المالي الشهري</h3>
+                        </div>
+                        <div class="card-body">
+                            <div class="chart-placeholder">
+                                <div class="chart-bars" id="chartBars"></div>
+                                <div class="chart-legend">
+                                    <span class="legend-item green"><i class="fas fa-circle"></i> المداخيل</span>
+                                    <span class="legend-item red"><i class="fas fa-circle"></i> المصاريف</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-money-bill"></i> آخر المدفوعات</h3>
+                            <button class="view-all-btn" onclick="switchView('payments')">عرض الكل</button>
+                        </div>
+                        <div class="card-body">
+                            <div id="recentPayments" class="list-container">
+                                <p class="empty-message">لا توجد مدفوعات حديثة</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h3><i class="fas fa-wrench"></i> طلبات الصيانة</h3>
+                            <button class="view-all-btn" onclick="switchView('maintenance')">عرض الكل</button>
+                        </div>
+                        <div class="card-body">
+                            <div id="recentMaintenance" class="list-container">
+                                <p class="empty-message">لا توجد طلبات صيانة</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Actions -->
+                <div class="quick-actions">
+                    <h3><i class="fas fa-bolt"></i> إجراءات سريعة</h3>
+                    <div class="quick-actions-grid">
+                        <button onclick="openResidentModal()" class="quick-action-btn">
+                            <i class="fas fa-user-plus"></i>
+                            <span>إضافة ساكن</span>
+                        </button>
+                        <button onclick="openPaymentModal()" class="quick-action-btn">
+                            <i class="fas fa-money-bill-wave"></i>
+                            <span>تسجيل دفعة</span>
+                        </button>
+                        <button onclick="openExpenseModal()" class="quick-action-btn">
+                            <i class="fas fa-receipt"></i>
+                            <span>إضافة مصروف</span>
+                        </button>
+                        <button onclick="openAnnouncementModal()" class="quick-action-btn">
+                            <i class="fas fa-bullhorn"></i>
+                            <span>نشر إعلان</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Residents View -->
+            <div id="residentsView" class="view">
+                <div class="view-header">
+                    <div>
+                        <h2>قائمة السكان</h2>
+                        <p id="residentsCount">0 ساكن مسجل</p>
+                    </div>
+                    <button class="primary-btn" onclick="openResidentModal()">
+                        <i class="fas fa-plus"></i> إضافة ساكن
+                    </button>
+                </div>
+
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="residentSearch" placeholder="البحث بالاسم أو رقم الشقة أو الهاتف..." oninput="searchResidents()">
+                </div>
+
+                <div class="filters-row">
+                    <select id="residentFilter" onchange="filterResidents()">
+                        <option value="">جميع السكان</option>
+                        <option value="active">السكان النشطين</option>
+                        <option value="inactive">السكان غير النشطين</option>
+                    </select>
+                    <select id="residentSort" onchange="sortResidents()">
+                        <option value="apartment">ترتيب حسب رقم الشقة</option>
+                        <option value="name">ترتيب حسب الاسم</option>
+                        <option value="date">ترتيب حسب تاريخ الإضافة</option>
+                    </select>
+                </div>
+
+                <div id="residentsList" class="list-container"></div>
+            </div>
+
+            <!-- Payments View -->
+            <div id="paymentsView" class="view">
+                <div class="stats-grid small">
+                    <div class="stat-card green">
+                        <p class="stat-label">إجمالي المحصل</p>
+                        <p class="stat-value" id="totalPaid">0</p>
+                        <p class="stat-unit">درهم</p>
+                    </div>
+                    <div class="stat-card orange">
+                        <p class="stat-label">المستحقات المعلقة</p>
+                        <p class="stat-value" id="totalPending">0</p>
+                        <p class="stat-unit">درهم</p>
+                    </div>
+                    <div class="stat-card blue">
+                        <p class="stat-label">نسبة التحصيل</p>
+                        <p class="stat-value" id="collectionRate">0%</p>
+                    </div>
+                </div>
+
+                <div class="view-header">
+                    <div>
+                        <h2>المساهمات الشهرية</h2>
+                        <p id="paymentsCount">0 دفعة</p>
+                    </div>
+                    <button class="primary-btn" onclick="openPaymentModal()">
+                        <i class="fas fa-plus"></i> تسجيل دفعة
+                    </button>
+                </div>
+
+                <div class="filters-row">
+                    <select id="paymentMonth" onchange="filterPayments()">
+                        <option value="1">يناير</option><option value="2">فبراير</option><option value="3">مارس</option>
+                        <option value="4">أبريل</option><option value="5">مايو</option><option value="6">يونيو</option>
+                        <option value="7">يوليو</option><option value="8">أغسطس</option><option value="9">سبتمبر</option>
+                        <option value="10">أكتوبر</option><option value="11">نوفمبر</option><option value="12">ديسمبر</option>
+                    </select>
+                    <select id="paymentYear" onchange="filterPayments()">
+                        <option value="2023">2023</option>
+                        <option value="2024">2024</option>
+                        <option value="2025" selected>2025</option>
+                    </select>
+                    <select id="paymentStatus" onchange="filterPayments()">
+                        <option value="">الكل</option>
+                        <option value="paid">مدفوع</option>
+                        <option value="pending">قيد الانتظار</option>
+                        <option value="overdue">متأخر</option>
+                    </select>
+                </div>
+
+                <div id="paymentsList" class="list-container"></div>
+            </div>
+
+            <!-- Expenses View -->
+            <div id="expensesView" class="view">
+                <div class="stat-card red wide">
+                    <div class="stat-content">
+                        <div>
+                            <p class="stat-label">إجمالي المصاريف هذا الشهر</p>
+                            <p class="stat-value" id="totalExpenses">0</p>
+                            <p class="stat-unit">درهم</p>
+                        </div>
+                        <i class="fas fa-chart-line stat-icon"></i>
+                    </div>
+                </div>
+
+                <div class="expense-categories" id="expenseCategories"></div>
+
+                <div class="view-header">
+                    <div>
+                        <h2>المصاريف</h2>
+                        <p id="expensesCount">0 مصروف</p>
+                    </div>
+                    <button class="primary-btn" onclick="openExpenseModal()">
+                        <i class="fas fa-plus"></i> إضافة مصروف
+                    </button>
+                </div>
+
+                <div class="filters-row">
+                    <select id="expenseCategory" onchange="filterExpenses()">
+                        <option value="">جميع التصنيفات</option>
+                        <option value="electricity">⚡ الكهرباء</option>
+                        <option value="water">💧 الماء</option>
+                        <option value="cleaning">🧹 النظافة</option>
+                        <option value="maintenance">🔧 الصيانة</option>
+                        <option value="elevator">🛗 المصعد</option>
+                        <option value="other">📦 أخرى</option>
+                    </select>
+                    <select id="expenseMonth" onchange="filterExpenses()">
+                        <option value="">جميع الأشهر</option>
+                        <option value="1">يناير</option><option value="2">فبراير</option><option value="3">مارس</option>
+                        <option value="4">أبريل</option><option value="5">مايو</option><option value="6">يونيو</option>
+                        <option value="7">يوليو</option><option value="8">أغسطس</option><option value="9">سبتمبر</option>
+                        <option value="10">أكتوبر</option><option value="11">نوفمبر</option><option value="12">ديسمبر</option>
+                    </select>
+                </div>
+
+                <div id="expensesList" class="list-container"></div>
+            </div>
+
+            <!-- Announcements View -->
+            <div id="announcementsView" class="view">
+                <div class="view-header">
+                    <div>
+                        <h2>الإعلانات</h2>
+                        <p id="announcementsCount">0 إعلان</p>
+                    </div>
+                    <button class="primary-btn" onclick="openAnnouncementModal()">
+                        <i class="fas fa-plus"></i> إضافة إعلان
+                    </button>
+                </div>
+
+                <div id="announcementsList" class="list-container"></div>
+            </div>
+
+            <!-- Maintenance View -->
+            <div id="maintenanceView" class="view">
+                <div class="stats-grid small">
+                    <div class="stat-card yellow">
+                        <p class="stat-label">قيد الانتظار</p>
+                        <p class="stat-value" id="pendingCount">0</p>
+                    </div>
+                    <div class="stat-card blue">
+                        <p class="stat-label">جاري التنفيذ</p>
+                        <p class="stat-value" id="inProgressCount">0</p>
+                    </div>
+                    <div class="stat-card green">
+                        <p class="stat-label">مكتمل</p>
+                        <p class="stat-value" id="completedCount">0</p>
+                    </div>
+                </div>
+
+                <div class="view-header">
+                    <div>
+                        <h2>طلبات الصيانة</h2>
+                        <p id="maintenanceCount">0 طلب</p>
+                    </div>
+                    <button class="primary-btn" onclick="openMaintenanceModal()">
+                        <i class="fas fa-plus"></i> طلب جديد
+                    </button>
+                </div>
+
+                <div class="filters-row">
+                    <select id="maintenanceStatus" onchange="filterMaintenance()">
+                        <option value="">جميع الحالات</option>
+                        <option value="pending">قيد الانتظار</option>
+                        <option value="in_progress">جاري التنفيذ</option>
+                        <option value="completed">مكتمل</option>
+                    </select>
+                    <select id="maintenancePriority" onchange="filterMaintenance()">
+                        <option value="">جميع الأولويات</option>
+                        <option value="urgent">مستعجل</option>
+                        <option value="high">مرتفع</option>
+                        <option value="normal">عادي</option>
+                        <option value="low">منخفض</option>
+                    </select>
+                </div>
+
+                <div id="maintenanceList" class="list-container"></div>
+            </div>
+
+            <!-- Reports View -->
+            <div id="reportsView" class="view">
+                <div class="view-header">
+                    <div>
+                        <h2>التقارير المالية</h2>
+                        <p>تحليل شامل للمداخيل والمصاريف</p>
+                    </div>
+                    <div class="header-actions">
+                        <button class="outline-btn" onclick="exportReportPDF()">
+                            <i class="fas fa-file-pdf"></i> PDF
+                        </button>
+                        <button class="outline-btn" onclick="exportReportExcel()">
+                            <i class="fas fa-file-excel"></i> Excel
+                        </button>
+                    </div>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card green">
+                        <div class="stat-content">
+                            <div>
+                                <p class="stat-label">المداخيل</p>
+                                <p class="stat-value" id="reportIncome">0</p>
+                                <p class="stat-unit">درهم</p>
+                            </div>
+                            <i class="fas fa-arrow-up stat-icon"></i>
+                        </div>
+                    </div>
+                    <div class="stat-card red">
+                        <div class="stat-content">
+                            <div>
+                                <p class="stat-label">المصاريف</p>
+                                <p class="stat-value" id="reportExpenses">0</p>
+                                <p class="stat-unit">درهم</p>
+                            </div>
+                            <i class="fas fa-arrow-down stat-icon"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stat-card blue wide">
+                    <div class="stat-content">
+                        <div>
+                            <p class="stat-label">الرصيد</p>
+                            <p class="stat-value" id="reportBalance">0</p>
+                            <p class="stat-unit">درهم</p>
+                        </div>
+                        <i class="fas fa-wallet stat-icon"></i>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header"><h3><i class="fas fa-chart-bar"></i> الملخص المالي الشهري</h3></div>
+                    <div class="card-body">
+                        <div class="chart-placeholder">
+                            <div class="chart-bars" id="reportChartBars"></div>
+                            <div class="chart-legend">
+                                <span class="legend-item green"><i class="fas fa-circle"></i> المداخيل</span>
+                                <span class="legend-item red"><i class="fas fa-circle"></i> المصاريف</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header"><h3><i class="fas fa-pie-chart"></i> توزيع المصاريف</h3></div>
+                    <div class="card-body">
+                        <div id="expenseBreakdown" class="breakdown-list"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Settings View -->
+            <div id="settingsView" class="view">
+                <div class="view-header"><h2>الإعدادات</h2></div>
+                
+                <div class="settings-sections">
+                    <div class="card">
+                        <div class="card-header"><h3><i class="fas fa-user"></i> الحساب</h3></div>
+                        <div class="card-body">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>الاسم</label>
+                                    <input type="text" id="settingsName" value="مدير النظام">
+                                </div>
+                                <div class="form-group">
+                                    <label>البريد الإلكتروني</label>
+                                    <input type="email" id="settingsEmail" value="admin@syndic.com">
+                                </div>
+                            </div>
+                            <button class="primary-btn" onclick="updateAccount()">
+                                <i class="fas fa-save"></i> حفظ التغييرات
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header"><h3><i class="fas fa-building"></i> معلومات العمارة</h3></div>
+                        <div class="card-body">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>اسم العمارة</label>
+                                    <input type="text" id="buildingName" value="عمارة النور">
+                                </div>
+                                <div class="form-group">
+                                    <label>العنوان</label>
+                                    <input type="text" id="buildingAddress" value="شارع الحريرة، رقم 123">
+                                </div>
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label>عدد الطوابق</label>
+                                    <input type="number" id="totalFloors" value="5">
+                                </div>
+                                <div class="form-group">
+                                    <label>عدد الشقق</label>
+                                    <input type="number" id="totalApartments" value="20">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>قيمة المساهمة الشهرية (درهم)</label>
+                                <input type="number" id="monthlyContribution" value="500">
+                            </div>
+                            <button class="primary-btn" onclick="saveBuildingSettings()">
+                                <i class="fas fa-save"></i> حفظ الإعدادات
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header"><h3><i class="fas fa-database"></i> قاعدة البيانات</h3></div>
+                        <div class="card-body">
+                            <div class="db-info">
+                                <div class="db-stat">
+                                    <i class="fas fa-users"></i>
+                                    <span>السكان: <strong id="dbResidents">0</strong></span>
+                                </div>
+                                <div class="db-stat">
+                                    <i class="fas fa-money-bill"></i>
+                                    <span>المدفوعات: <strong id="dbPayments">0</strong></span>
+                                </div>
+                                <div class="db-stat">
+                                    <i class="fas fa-receipt"></i>
+                                    <span>المصاريف: <strong id="dbExpenses">0</strong></span>
+                                </div>
+                                <div class="db-stat">
+                                    <i class="fas fa-hdd"></i>
+                                    <span>حجم البيانات: <strong id="dbSize">0 KB</strong></span>
+                                </div>
+                            </div>
+                            <div class="btn-row">
+                                <button class="outline-btn" onclick="backupData()">
+                                    <i class="fas fa-download"></i> نسخ احتياطي
+                                </button>
+                                <button class="outline-btn" onclick="document.getElementById('restoreInput').click()">
+                                    <i class="fas fa-upload"></i> استعادة
+                                </button>
+                                <input type="file" id="restoreInput" accept=".json" style="display:none" onchange="handleRestore(event)">
+                            </div>
+                            <button class="danger-btn full-width" onclick="confirmClearData()">
+                                <i class="fas fa-trash"></i> مسح جميع البيانات
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header"><h3><i class="fas fa-info-circle"></i> حول التطبيق</h3></div>
+                        <div class="card-body">
+                            <div class="about-info">
+                                <p><strong>مدير العمارة</strong></p>
+                                <p>الإصدار: 1.0.0</p>
+                                <p>تطبيق متكامل لإدارة العمارات</p>
+                                <p>يعمل بدون إنترنت - قاعدة بيانات محلية</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button class="danger-btn full-width" onclick="logout()">
+                        <i class="fas fa-sign-out-alt"></i> تسجيل الخروج
+                    </button>
+                </div>
+            </div>
+        </main>
+
+        <!-- Bottom Navigation -->
+        <nav class="bottom-nav">
+            <button class="nav-item active" data-view="dashboard" onclick="switchView('dashboard')">
+                <i class="fas fa-home"></i><span>الرئيسية</span>
+            </button>
+            <button class="nav-item" data-view="residents" onclick="switchView('residents')">
+                <i class="fas fa-users"></i><span>السكان</span>
+            </button>
+            <button class="nav-item" data-view="payments" onclick="switchView('payments')">
+                <i class="fas fa-credit-card"></i><span>المساهمات</span>
+            </button>
+            <button class="nav-item" data-view="expenses" onclick="switchView('expenses')">
+                <i class="fas fa-receipt"></i><span>المصاريف</span>
+            </button>
+            <button class="nav-item" data-view="more" onclick="toggleMoreMenu()">
+                <i class="fas fa-ellipsis-h"></i><span>المزيد</span>
+            </button>
+        </nav>
+
+        <!-- More Menu -->
+        <div id="moreMenu" class="modal hidden">
+            <div class="modal-content more-menu">
+                <button onclick="switchView('announcements'); closeModal('moreMenu')">
+                    <i class="fas fa-bullhorn"></i> الإعلانات
+                </button>
+                <button onclick="switchView('maintenance'); closeModal('moreMenu')">
+                    <i class="fas fa-wrench"></i> الصيانة
+                </button>
+                <button onclick="switchView('reports'); closeModal('moreMenu')">
+                    <i class="fas fa-chart-pie"></i> التقارير
+                </button>
+                <button onclick="switchView('settings'); closeModal('moreMenu')">
+                    <i class="fas fa-cog"></i> الإعدادات
+                </button>
+                <button class="close-btn" onclick="closeModal('moreMenu')">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modals -->
+    <div id="residentModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="residentModalTitle">إضافة ساكن جديد</h3>
+                <button class="close-icon" onclick="closeModal('residentModal')"><i class="fas fa-times"></i></button>
+            </div>
+            <form id="residentForm" onsubmit="saveResident(event)">
+                <input type="hidden" id="residentId">
+                <div class="form-group"><label>الاسم الكامل *</label><input type="text" id="residentName" required></div>
+                <div class="form-row">
+                    <div class="form-group"><label>رقم الشقة *</label><input type="text" id="apartmentNumber" required></div>
+                    <div class="form-group"><label>عدد أفراد الأسرة</label><input type="number" id="familyMembers" value="1" min="1"></div>
+                </div>
+                <div class="form-group"><label>رقم الهاتف *</label><input type="tel" id="residentPhone" required></div>
+                <div class="form-group"><label>رقم البطاقة الوطنية *</label><input type="text" id="nationalId" required></div>
+                <div class="form-group">
+                    <label>ملاحظات</label>
+                    <textarea id="residentNotes" rows="2" placeholder="ملاحظات إضافية..."></textarea>
+                </div>
+                <div class="modal-actions">
+                    <button type="submit" class="primary-btn"><i class="fas fa-save"></i> حفظ</button>
+                    <button type="button" class="outline-btn" onclick="closeModal('residentModal')">إلغاء</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="paymentModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>تسجيل دفعة جديدة</h3>
+                <button class="close-icon" onclick="closeModal('paymentModal')"><i class="fas fa-times"></i></button>
+            </div>
+            <form id="paymentForm" onsubmit="savePayment(event)">
+                <div class="form-group"><label>الساكن *</label><select id="paymentResident" required></select></div>
+                <div class="form-row">
+                    <div class="form-group"><label>الشهر *</label>
+                        <select id="paymentMonthSelect" required>
+                            <option value="1">يناير</option><option value="2">فبراير</option><option value="3">مارس</option>
+                            <option value="4">أبريل</option><option value="5">مايو</option><option value="6">يونيو</option>
+                            <option value="7">يوليو</option><option value="8">أغسطس</option><option value="9">سبتمبر</option>
+                            <option value="10">أكتوبر</option><option value="11">نوفمبر</option><option value="12">ديسمبر</option>
+                        </select>
+                    </div>
+                    <div class="form-group"><label>السنة *</label>
+                        <select id="paymentYearSelect" required>
+                            <option value="2024">2024</option><option value="2025" selected>2025</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group"><label>المبلغ (درهم) *</label><input type="number" id="paymentAmount" value="500" required></div>
+                <div class="form-group"><label>تاريخ الدفع *</label><input type="date" id="paymentDate" required></div>
+                <div class="form-group"><label>ملاحظات</label><input type="text" id="paymentNotes" placeholder="ملاحظات اختيارية"></div>
+                <div class="modal-actions">
+                    <button type="submit" class="primary-btn"><i class="fas fa-save"></i> تسجيل الدفعة</button>
+                    <button type="button" class="outline-btn" onclick="closeModal('paymentModal')">إلغاء</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="expenseModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>إضافة مصروف جديد</h3>
+                <button class="close-icon" onclick="closeModal('expenseModal')"><i class="fas fa-times"></i></button>
+            </div>
+            <form id="expenseForm" onsubmit="saveExpense(event)">
+                <div class="form-group"><label>التصنيف *</label>
+                    <select id="expenseCategorySelect" required>
+                        <option value="electricity">⚡ الكهرباء</option>
+                        <option value="water">💧 الماء</option>
+                        <option value="cleaning">🧹 النظافة</option>
+                        <option value="maintenance">🔧 الصيانة</option>
+                        <option value="elevator">🛗 المصعد</option>
+                        <option value="other">📦 أخرى</option>
+                    </select>
+                </div>
+                <div class="form-group"><label>الوصف *</label><textarea id="expenseDescription" rows="2" required></textarea></div>
+                <div class="form-row">
+                    <div class="form-group"><label>المبلغ (درهم) *</label><input type="number" id="expenseAmount" required></div>
+                    <div class="form-group"><label>التاريخ *</label><input type="date" id="expenseDate" required></div>
+                </div>
+                <div class="modal-actions">
+                    <button type="submit" class="primary-btn"><i class="fas fa-save"></i> إضافة المصروف</button>
+                    <button type="button" class="outline-btn" onclick="closeModal('expenseModal')">إلغاء</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="announcementModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>إضافة إعلان جديد</h3>
+                <button class="close-icon" onclick="closeModal('announcementModal')"><i class="fas fa-times"></i></button>
+            </div>
+            <form id="announcementForm" onsubmit="saveAnnouncement(event)">
+                <div class="form-group"><label>العنوان *</label><input type="text" id="announcementTitle" required></div>
+                <div class="form-group"><label>النوع *</label>
+                    <select id="announcementType" required>
+                        <option value="general">📢 عام</option>
+                        <option value="urgent">⚠️ مستعجل</option>
+                        <option value="maintenance">🔧 صيانة</option>
+                    </select>
+                </div>
+                <div class="form-group"><label>المحتوى *</label><textarea id="announcementContent" rows="4" required></textarea></div>
+                <div class="modal-actions">
+                    <button type="submit" class="primary-btn"><i class="fas fa-bullhorn"></i> نشر الإعلان</button>
+                    <button type="button" class="outline-btn" onclick="closeModal('announcementModal')">إلغاء</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="maintenanceModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>طلب صيانة جديد</h3>
+                <button class="close-icon" onclick="closeModal('maintenanceModal')"><i class="fas fa-times"></i></button>
+            </div>
+            <form id="maintenanceForm" onsubmit="saveMaintenance(event)">
+                <div class="form-group"><label>العنوان *</label><input type="text" id="maintenanceTitle" required></div>
+                <div class="form-group"><label>الوصف *</label><textarea id="maintenanceDescription" rows="3" required></textarea></div>
+                <div class="form-group"><label>الموقع</label><input type="text" id="maintenanceLocation" placeholder="مثال: الطابق الثالث"></div>
+                <div class="form-row">
+                    <div class="form-group"><label>الساكن</label><select id="maintenanceResident"></select></div>
+                    <div class="form-group"><label>الأولوية *</label>
+                        <select id="maintenancePriority" required>
+                            <option value="low">منخفض</option>
+                            <option value="normal" selected>عادي</option>
+                            <option value="high">مرتفع</option>
+                            <option value="urgent">مستعجل</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-actions">
+                    <button type="submit" class="primary-btn"><i class="fas fa-save"></i> حفظ الطلب</button>
+                    <button type="button" class="outline-btn" onclick="closeModal('maintenanceModal')">إلغاء</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="confirmModal" class="modal hidden">
+        <div class="modal-content small">
+            <div class="modal-header"><h3 id="confirmTitle">تأكيد</h3></div>
+            <p id="confirmMessage"></p>
+            <div class="modal-actions">
+                <button class="danger-btn" id="confirmBtn">تأكيد</button>
+                <button class="outline-btn" onclick="closeModal('confirmModal')">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="setupModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header"><h3>إعداد قاعدة البيانات</h3></div>
+            <div class="card-body">
+                <p>سيتم إنشاء قاعدة بيانات جديدة مع بيانات تجريبية. هل تريد المتابعة؟</p>
+                <div class="modal-actions">
+                    <button class="primary-btn" onclick="initDatabase()"><i class="fas fa-database"></i> إنشاء قاعدة البيانات</button>
+                    <button class="outline-btn" onclick="closeModal('setupModal')">إلغاء</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="changePasswordModal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header"><h3>تغيير كلمة المرور</h3></div>
+            <form onsubmit="changePassword(event)">
+                <div class="form-group"><label>كلمة المرور الحالية</label><input type="password" id="currentPassword" required></div>
+                <div class="form-group"><label>كلمة المرور الجديدة</label><input type="password" id="newPassword" required></div>
+                <div class="form-group"><label>تأكيد كلمة المرور</label><input type="password" id="confirmPassword" required></div>
+                <div class="modal-actions">
+                    <button type="submit" class="primary-btn">تغيير</button>
+                    <button type="button" class="outline-btn" onclick="closeModal('changePasswordModal')">إلغاء</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="toast hidden">
+        <i class="fas fa-check-circle"></i>
+        <span id="toastMessage"></span>
+    </div>
+
+    <script src="database.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
